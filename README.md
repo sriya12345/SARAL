@@ -8,6 +8,7 @@ SARAL AI is a full-stack application that automates the process of converting re
 
 - [Overview](#overview)
 - [Features](#features)
+- [Paper ↔ Code Mapping](#paper--code-mapping)
 - [Tutorial](#tutorial)
 - [System Requirements](#system-requirements)
 - [Project Structure](#project-structure)
@@ -48,6 +49,47 @@ SARAL AI transforms research papers into professional educational videos through
 - **Multilingual Support:** Generate videos in English or Hindi (with Hinglish technical terms).
 - **Professional Output:** Download videos, LaTeX sources, and PDF slides.
 - **Modern UI:** Responsive React frontend with dark mode.
+- **Paper ↔ Code Mapping:** Link each step of a paper's method to the functions that implement it in the paper's GitHub repository (see below).
+
+---
+
+## Paper ↔ Code Mapping
+
+> Added in this fork by [Sriya Desabhatla](https://github.com/sriya12345). Started at Megathon 2025, IIIT Hyderabad.
+
+Reading a paper next to its code is hard: the paper says "we compute the simplified loss", the repo has 600 functions across 20 files. This feature reads the paper, lists the steps of its method in order, and links each step to the code that implements it, as an interactive flowchart.
+
+**Example.** On the DDPM paper ([arXiv 2006.11239](https://arxiv.org/abs/2006.11239)) with [denoising-diffusion-pytorch](https://github.com/lucidrains/denoising-diffusion-pytorch) (19 files, 679 functions and classes), it maps every step of the method in 20–40 seconds, for example:
+
+| Paper step | Code |
+|---|---|
+| Forward diffusion process | `GaussianDiffusion.q_sample` |
+| Simplified training objective | `GaussianDiffusion.p_losses` |
+| Sampling (Algorithm 2) | `GaussianDiffusion.p_sample_loop` |
+| Evaluation | `FIDEvaluation.fid_score` |
+
+**How it works** (`backend/app/mapping/`)
+
+1. **Paper:** text is extracted from the PDF (PyMuPDF) and Gemini lists the method's steps in pipeline order, each with a short description, its section, and keywords.
+2. **Code:** the repo is shallow-cloned and indexed. Python files and notebooks are parsed with `ast` (exact names, signatures, docstrings, line ranges); C/C++, Java, MATLAB and JS/TS use lightweight regexes.
+3. **Shortlist:** for large repos, symbols are ranked against each step by shared tokens (camelCase/snake_case split, light stemming), so only the ~160 most relevant reach the model.
+4. **Mapping:** one Gemini call matches steps to symbols with a confidence (high / medium / low) and a one-line reason. Ids the model invents are dropped, and steps with no real match stay empty rather than guessed.
+5. **Flowchart:** paper steps on the left, code on the right (D3). Click a step for its description and matches, or a code block to see its source. Export as Mermaid or JSON.
+
+Hindi output is supported (Hindi text with English technical terms, as in the rest of SARAL).
+
+**Run it**
+
+```bash
+cd backend
+# backend/.env needs GEMINI_API_KEY=...
+uvicorn app.main:app --reload
+# open http://localhost:8000/mapping-ui/
+```
+
+API: `POST /api/mapping/map` (form fields `paper` = PDF, `repo_url`, `lang` = `en`|`hi`) and `GET /api/mapping/snippet`. Default model `gemini-flash-lite-latest`; set `SARAL_GEMINI_MODEL=gemini-flash-latest` for finer-grained steps.
+
+Tests (offline, no API key): `cd backend && python -m unittest tests.test_mapping -v`
 
 ---
 

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SARAL · Paper ↔ Code Mapping</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Paper ↔ Code Mapping</h1>
+    <p>Upload a paper and its GitHub repository. SARAL finds the method's steps and links each one to the code that implements it.</p>
+  </header>
+
+  <form id="mapForm">
+    <label>Paper (PDF)<input type="file" id="paper" accept=".pdf" required></label>
+    <label>GitHub repository<input type="url" id="repo" placeholder="https://github.com/owner/repo" required></label>
+    <label>Language
+      <select id="lang">
+        <option value="en">English</option>
+        <option value="hi">Hindi</option>
+      </select>
+    </label>
+    <button type="submit" id="mapBtn">Map paper to code</button>
+  </form>
+
+  <p id="status" role="status"></p>
+
+  <main id="result" hidden>
+    <section class="chart-wrap">
+      <div class="chart-head">
+        <h2 id="paperTitle"></h2>
+        <div class="legend">
+          <span class="lg high">high</span><span class="lg medium">medium</span><span class="lg low">low</span> confidence
+        </div>
+        <div class="actions">
+          <button type="button" id="copyMermaid">Copy Mermaid</button>
+          <button type="button" id="downloadJson">Download JSON</button>
+        </div>
+      </div>
+      <p id="stats" class="muted"></p>
+      <div id="chart"></div>
+    </section>
+    <aside id="details">
+      <p class="muted">Click a paper step or a code block to see details.</p>
+    </aside>
+  </main>
+
+  <script src="flowchart.js"></script>
+</body>
+</html>

@@ -12,7 +12,7 @@ import logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-from app.routes import api_keys, papers, scripts, slides, media, images, auth
+from app.routes import api_keys, papers, scripts, slides, media, images, auth, mapping
 from app.auth.google_auth import get_current_user, get_current_user_optional
 
 # Create temp directories
@@ -98,6 +98,14 @@ app.include_router(scripts.router, prefix="/api/scripts", tags=["Scripts"])
 app.include_router(slides.router, prefix="/api/slides", tags=["Slides"])
 app.include_router(media.router, prefix="/api/media", tags=["Media"])
 app.include_router(images.router, prefix="/api/images", tags=["Images"])
+app.include_router(mapping.router, prefix="/api/mapping", tags=["Paper-Code Mapping"])
+
+# Paper-to-code mapping page (served by the backend, open /mapping-ui/)
+app.mount(
+    "/mapping-ui",
+    StaticFiles(directory=Path(__file__).parent / "mapping" / "static", html=True),
+    name="mapping-ui",
+)
 
 # Public endpoints
 @app.get("/")
