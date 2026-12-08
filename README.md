@@ -78,18 +78,54 @@ Reading a paper next to its code is hard: the paper says "we compute the simplif
 
 Hindi output is supported (Hindi text with English technical terms, as in the rest of SARAL).
 
-**Run it**
+**Setup (once)**
+
+Needs Python 3.11+, Git, and a free [Gemini API key](https://aistudio.google.com/apikey).
 
 ```bash
 cd backend
-# backend/.env needs GEMINI_API_KEY=...
-uvicorn app.main:app --reload
-# open http://localhost:8000/mapping-ui/
+python -m venv venv
+venv\Scripts\activate            # Windows
+# source venv/bin/activate       # macOS / Linux
+pip install -r requirements.txt
+pip install -U google-generativeai "moviepy==1.0.3"   # tested with google-generativeai 0.8.5
 ```
 
-API: `POST /api/mapping/map` (form fields `paper` = PDF, `repo_url`, `lang` = `en`|`hi`) and `GET /api/mapping/snippet`. Default model `gemini-flash-lite-latest`; set `SARAL_GEMINI_MODEL=gemini-flash-latest` for finer-grained steps.
+Create `backend/.env`:
 
-Tests (offline, no API key): `cd backend && python -m unittest tests.test_mapping -v`
+```
+GEMINI_API_KEY=your_key_here
+# SARAL_GEMINI_MODEL=gemini-flash-latest   # optional: slower, finer-grained steps
+```
+
+**Run (every time)**
+
+```bash
+cd backend
+venv\Scripts\activate            # or: source venv/bin/activate
+uvicorn app.main:app --reload
+```
+
+Open http://localhost:8000/mapping-ui/, upload a paper PDF, paste its GitHub repo URL, and click **Map paper to code** (20–40 s). Try it with the DDPM paper (https://arxiv.org/pdf/2006.11239) and `https://github.com/lucidrains/denoising-diffusion-pytorch`. Stop the server with `Ctrl+C`.
+
+**Tests** (offline: no API key or internet needed)
+
+```bash
+cd backend
+python -m unittest tests.test_mapping -v
+```
+
+**API:** `POST /api/mapping/map` (form fields `paper` = PDF, `repo_url`, `lang` = `en` | `hi`) and `GET /api/mapping/snippet`. Interactive docs at http://localhost:8000/docs.
+
+**Troubleshooting**
+
+| Message | Fix |
+|---|---|
+| `No module named 'moviepy.editor'` | `pip install "moviepy==1.0.3"` (SARAL's video code needs moviepy 1.x) |
+| `No Gemini API key` | Add `GEMINI_API_KEY` to `backend/.env` |
+| `Gemini quota exceeded` | Free-tier daily limit reached; each run uses 2 requests. Try later or use another key |
+| `Could not clone` | Check the repo URL; only public GitHub repos are supported |
+| `Could not identify any method steps` | The PDF may be a scanned image with no selectable text |
 
 ---
 
